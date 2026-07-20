@@ -1,0 +1,17 @@
+# Python
+backend/venv/
+backend/__pycache__/
+
+# React
+frontend/node_modules/
+
+# Environment
+.env
+backend/.env
+frontend/.env
+
+# VSCode
+.vscode/
+
+# Misc
+dist/
