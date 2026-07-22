@@ -13,3 +13,11 @@ export const createTask = (token, data) =>
       Authorization: `Bearer ${token}`,
     },
   });
+
+export const updateTask = (token, id, data) => {
+  return api.put(`/tasks/${id}`, data, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+};

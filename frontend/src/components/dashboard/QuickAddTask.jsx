@@ -1,13 +1,39 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { createTask } from "../../services/taskService";
+import { TaskContext } from "../../context/TaskContext";
 
 function QuickAddTask() {
   const [task, setTask] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleAdd = () => {
+  const { fetchTasks } = useContext(TaskContext);
+
+  const handleAdd = async () => {
     if (!task.trim()) return;
 
-    alert(`Task Added: ${task}`);
-    setTask("");
+    try {
+      setLoading(true);
+
+      const token = localStorage.getItem("token");
+
+      await createTask(token, {
+        title: task,
+        description: "",
+        priority: "Medium",
+        due_date: "",
+      });
+
+      setTask("");
+
+      // Refresh the task list without reloading the page
+      await fetchTasks();
+
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add task");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -22,13 +48,19 @@ function QuickAddTask() {
           onChange={(e) => setTask(e.target.value)}
           placeholder="Enter task..."
           className="flex-1 rounded-xl bg-slate-800 p-3 outline-none"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleAdd();
+            }
+          }}
         />
 
         <button
           onClick={handleAdd}
-          className="rounded-xl bg-blue-600 px-6 hover:bg-blue-700"
+          disabled={loading}
+          className="rounded-xl bg-blue-600 px-6 hover:bg-blue-700 disabled:opacity-50"
         >
-          Add
+          {loading ? "Adding..." : "Add"}
         </button>
       </div>
     </div>
