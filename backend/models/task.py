@@ -13,6 +13,12 @@ class Task(db.Model):
 
     completed = db.Column(db.Boolean, default=False)
 
+    # NEW
+    status = db.Column(
+        db.String(20),
+        default="todo"
+    )
+
     due_date = db.Column(db.String(20))
 
     user_id = db.Column(

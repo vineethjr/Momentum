@@ -21,3 +21,10 @@ export const updateTask = (token, id, data) => {
     },
   });
 };
+export const deleteTask = (token, id) => {
+  return api.delete(`/tasks/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+};

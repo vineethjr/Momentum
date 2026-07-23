@@ -1,4 +1,11 @@
+import { useContext, useState } from "react";
+import { TaskContext } from "../../context/TaskContext";
+import { deleteTask, updateTask } from "../../services/taskService";
+import EditTaskModal from "./EditTaskModal";
+
 function TaskList({ tasks, loading }) {
+  const { fetchTasks } = useContext(TaskContext);
+  const [editingTask, setEditingTask] = useState(null);
   if (loading) {
     return (
       <div className="rounded-xl bg-slate-900 p-6 shadow-lg">
@@ -12,6 +19,44 @@ function TaskList({ tasks, loading }) {
       </div>
     );
   }
+  const handleDelete = async (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this task?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const token = localStorage.getItem("token");
+
+    await deleteTask(token, id);
+
+    await fetchTasks();
+  } catch (err) {
+    console.error(err);
+    alert("Failed to delete task.");
+  }
+};
+const handleUpdate = async (updatedTask) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    await updateTask(token, updatedTask.id, {
+      title: updatedTask.title,
+      description: updatedTask.description,
+      priority: updatedTask.priority,
+      completed: updatedTask.completed,
+      due_date: updatedTask.due_date,
+    });
+
+    setEditingTask(null);
+
+    await fetchTasks();
+  } catch (err) {
+    console.error(err);
+    alert("Failed to update task.");
+  }
+};
 
   return (
     <div className="rounded-xl bg-slate-900 p-6 shadow-lg">
@@ -24,7 +69,7 @@ function TaskList({ tasks, loading }) {
           No tasks available.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {tasks.map((task) => (
             <div
               key={task.id}
@@ -52,8 +97,24 @@ function TaskList({ tasks, loading }) {
 
               <div className="mt-3 flex justify-between text-xs text-slate-500">
                 <span>Priority: {task.priority}</span>
-
                 <span>{task.due_date || "No Due Date"}</span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="mt-4 flex gap-3">
+                <button
+  onClick={() => setEditingTask(task)}
+  className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+>
+  ✏️ Edit
+</button>
+
+                <button
+  onClick={() => handleDelete(task.id)}
+  className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700"
+>
+  🗑 Delete
+</button>
               </div>
             </div>
           ))}
@@ -61,6 +122,11 @@ function TaskList({ tasks, loading }) {
       )}
     </div>
   );
+  <EditTaskModal
+  task={editingTask}
+  onClose={() => setEditingTask(null)}
+  onSave={handleUpdate}
+/>
 }
 
 export default TaskList;

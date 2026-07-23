@@ -20,6 +20,7 @@ def create_task():
         title=data.get("title"),
         description=data.get("description"),
         priority=data.get("priority", "Medium"),
+        status=data.get("status", "todo"),
         due_date=data.get("due_date"),
         user_id=int(get_jwt_identity())
     )
@@ -52,6 +53,7 @@ def get_tasks():
             "description": task.description,
             "priority": task.priority,
             "completed": task.completed,
+            "status": task.status,
             "due_date": task.due_date
         })
 
@@ -77,6 +79,7 @@ def update_task(id):
     task.title = data.get("title", task.title)
     task.description = data.get("description", task.description)
     task.priority = data.get("priority", task.priority)
+    task.status = data.get("status", task.status)
     task.completed = data.get("completed", task.completed)
     task.due_date = data.get("due_date", task.due_date)
 
