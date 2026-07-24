@@ -1,23 +1,30 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { getTasks } from "../services/taskService";
+import { AuthContext } from "./AuthContext";
 
 export const TaskContext = createContext();
 
 function TaskProvider({ children }) {
+  const { token } = useContext(AuthContext);
+
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const fetchTasks = async () => {
-    try {
-      const token = localStorage.getItem("token");
+    if (!token) {
+      setTasks([]);
+      return;
+    }
 
-      if (!token) return;
+    try {
+      setLoading(true);
 
       const res = await getTasks(token);
 
-      setTasks(res.data);
+      setTasks(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching tasks:", err);
+      setTasks([]);
     } finally {
       setLoading(false);
     }
@@ -25,7 +32,7 @@ function TaskProvider({ children }) {
 
   useEffect(() => {
     fetchTasks();
-  }, []);
+  }, [token]);
 
   return (
     <TaskContext.Provider

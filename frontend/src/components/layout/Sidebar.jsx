@@ -1,38 +1,55 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  CheckSquare,
+  Calendar,
+  BarChart3,
+  Settings,
+  Target,
+} from "lucide-react";
+import { NavLink } from "react-router-dom";
 
-import Dashboard from "../pages/Dashboard";
-import Login from "../pages/Login";
-import Register from "../pages/Register";
-import Calendar from "../pages/Calendar";
-import Tasks from "../pages/Tasks";
-import Statistics from "../pages/Statistics";
-import Settings from "../pages/Settings";
-import Goals from "../pages/Goals";
+const menu = [
+  { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+  { name: "Tasks", icon: CheckSquare, path: "/tasks" },
+  { name: "Calendar", icon: Calendar, path: "/calendar" },
+  { name: "Goals", icon: Target, path: "/goals" },
+  { name: "Statistics", icon: BarChart3, path: "/statistics" },
+  { name: "Settings", icon: Settings, path: "/settings" },
+];
 
-function AppRoutes() {
+function Sidebar() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Redirect root to dashboard */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    <aside className="w-64 border-r border-slate-800 bg-slate-900">
+      <div className="p-6">
+        <h1 className="text-2xl font-bold text-blue-400">
+          Momentum
+        </h1>
+      </div>
 
-        {/* Development Mode - No ProtectedRoute */}
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/calendar" element={<Calendar />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/statistics" element={<Statistics />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/goals" element={<Goals />} />
+      <nav className="px-3">
+        {menu.map((item) => {
+          const Icon = item.icon;
 
-        {/* Keep these for later */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-
-        {/* Unknown route */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </BrowserRouter>
+          return (
+            <NavLink
+              key={item.name}
+              to={item.path}
+              className={({ isActive }) =>
+                `mb-2 flex items-center gap-3 rounded-xl px-4 py-3 transition ${
+                  isActive
+                    ? "bg-blue-600 text-white"
+                    : "text-slate-300 hover:bg-slate-800"
+                }`
+              }
+            >
+              <Icon size={20} />
+              {item.name}
+            </NavLink>
+          );
+        })}
+      </nav>
+    </aside>
   );
 }
 
-export default AppRoutes;
+export default Sidebar;

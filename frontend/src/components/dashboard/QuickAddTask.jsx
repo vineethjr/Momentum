@@ -1,4 +1,6 @@
 import { useContext, useState } from "react";
+import { toast } from "react-toastify";
+
 import { createTask } from "../../services/taskService";
 import { TaskContext } from "../../context/TaskContext";
 
@@ -25,12 +27,14 @@ function QuickAddTask() {
 
       setTask("");
 
-      // Refresh the task list without reloading the page
+      // Refresh tasks
       await fetchTasks();
 
+      toast.success("✅ Task added successfully!");
     } catch (err) {
       console.error(err);
-      alert("Failed to add task");
+
+      toast.error("❌ Failed to add task");
     } finally {
       setLoading(false);
     }
@@ -58,7 +62,7 @@ function QuickAddTask() {
         <button
           onClick={handleAdd}
           disabled={loading}
-          className="rounded-xl bg-blue-600 px-6 hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-xl bg-blue-600 px-6 transition hover:bg-blue-700 disabled:opacity-50"
         >
           {loading ? "Adding..." : "Add"}
         </button>

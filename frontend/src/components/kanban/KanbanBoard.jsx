@@ -6,28 +6,15 @@ import KanbanColumn from "./KanbanColumn";
 function KanbanBoard() {
   const { tasks } = useContext(TaskContext);
 
-  const todo = tasks.filter(
-    (task) => task.status === "todo"
-  );
+  const pending = tasks.filter((task) => !task.completed);
 
-  const progress = tasks.filter(
-    (task) => task.status === "progress"
-  );
-
-  const completed = tasks.filter(
-    (task) => task.status === "completed"
-  );
+  const completed = tasks.filter((task) => task.completed);
 
   return (
-    <div className="grid grid-cols-3 gap-6 mt-8">
+    <div className="grid grid-cols-2 gap-6 mt-8">
       <KanbanColumn
-        title="📋 To Do"
-        tasks={todo}
-      />
-
-      <KanbanColumn
-        title="🚀 In Progress"
-        tasks={progress}
+        title="📋 Pending"
+        tasks={pending}
       />
 
       <KanbanColumn

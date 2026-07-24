@@ -1,35 +1,38 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import Dashboard from "../pages/Dashboard";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
-import Calendar from "../pages/Calendar";
-import Tasks from "../pages/Tasks";
-import Statistics from "../pages/Statistics";
-import Settings from "../pages/Settings";
-import Goals from "../pages/Goals";
+import Dashboard from "../pages/Dashboard";
+
+function ProtectedRoute({ children }) {
+  const token = localStorage.getItem("token");
+
+  return token ? children : <Navigate to="/login" replace />;
+}
 
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Redirect root to dashboard */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {/* Default */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
 
-        {/* Development Mode - No ProtectedRoute */}
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/calendar" element={<Calendar />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/statistics" element={<Statistics />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/goals" element={<Goals />} />
-
-        {/* Keep these for later */}
+        {/* Public */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Unknown route */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Protected */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Unknown routes */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );
