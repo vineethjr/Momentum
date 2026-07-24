@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Dashboard from "../pages/Dashboard";
 import Login from "../pages/Login";
@@ -8,32 +8,28 @@ import Tasks from "../pages/Tasks";
 import Statistics from "../pages/Statistics";
 import Settings from "../pages/Settings";
 import Goals from "../pages/Goals";
-import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/dashboard" element={<ProtectedRoute>
-      <Dashboard />
-    </ProtectedRoute>} />
+        {/* Redirect root to dashboard */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+        {/* Development Mode - No ProtectedRoute */}
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/statistics" element={<Statistics />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/goals" element={<Goals />} />
+
+        {/* Keep these for later */}
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/calendar" element={<ProtectedRoute>
-      <Calendar />
-    </ProtectedRoute>} />
-        <Route path="/tasks" element={<ProtectedRoute>
-      <Tasks />
-    </ProtectedRoute>} />
-        <Route path="/statistics" element={ <ProtectedRoute>
-      <Statistics />
-    </ProtectedRoute>} />
-        <Route path="/settings" element={<ProtectedRoute>
-      <Settings />
-    </ProtectedRoute>} />
-        <Route path="/goals" element={<ProtectedRoute>
-      <Goals />
-    </ProtectedRoute>} />
+
+        {/* Unknown route */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
