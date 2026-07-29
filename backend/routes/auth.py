@@ -8,13 +8,17 @@ from models.user import User
 auth = Blueprint("auth", __name__)
 
 
+# -------------------- Register -------------------- #
 @auth.route("/register", methods=["POST"])
 def register():
     data = request.get_json()
 
-    username = data.get("username")
-    email = data.get("email")
-    password = data.get("password")
+    if not data:
+        return jsonify({"message": "No input data provided"}), 400
+
+    username = data.get("username", "").strip()
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "").strip()
 
     # Validate input
     if not username or not email or not password:
@@ -24,7 +28,11 @@ def register():
     if User.query.filter_by(email=email).first():
         return jsonify({"message": "Email already exists"}), 400
 
-    # Hash the password
+    # Check if username already exists
+    if User.query.filter_by(username=username).first():
+        return jsonify({"message": "Username already exists"}), 400
+
+    # Hash password
     hashed_password = generate_password_hash(password)
 
     # Create new user
@@ -38,16 +46,25 @@ def register():
     db.session.commit()
 
     return jsonify({
-        "message": "Registration Successful"
+        "message": "Registration successful",
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email
+        }
     }), 201
 
 
+# -------------------- Login -------------------- #
 @auth.route("/login", methods=["POST"])
 def login():
     data = request.get_json()
 
-    email = data.get("email")
-    password = data.get("password")
+    if not data:
+        return jsonify({"message": "No input data provided"}), 400
+
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "").strip()
 
     # Validate input
     if not email or not password:

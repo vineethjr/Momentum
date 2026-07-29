@@ -8,7 +8,7 @@ function Register() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    name: "",
+    username: "",
     email: "",
     password: "",
   });
@@ -26,13 +26,24 @@ function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
 
+    if (
+      !form.username.trim() ||
+      !form.email.trim() ||
+      !form.password.trim()
+    ) {
+      setError("All fields are required.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
-      await registerUser(form);
+      const res = await registerUser(form);
 
-      toast.success("🎉 Account created successfully!");
+      toast.success(
+        res.data.message || "🎉 Account created successfully!"
+      );
 
       navigate("/login");
     } catch (err) {
@@ -62,35 +73,56 @@ function Register() {
         </p>
 
         <form onSubmit={handleRegister} className="space-y-5">
-          <input
-            type="text"
-            name="name"
-            placeholder="Full Name"
-            value={form.name}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
-            required
-          />
+          {/* Username */}
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Username
+            </label>
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
-            required
-          />
+            <input
+              type="text"
+              name="username"
+              placeholder="Enter your username"
+              value={form.username}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none transition focus:border-blue-500"
+              required
+            />
+          </div>
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={form.password}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
-            required
-          />
+          {/* Email */}
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Email
+            </label>
+
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              value={form.email}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none transition focus:border-blue-500"
+              required
+            />
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Password
+            </label>
+
+            <input
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              value={form.password}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none transition focus:border-blue-500"
+              required
+            />
+          </div>
 
           {error && (
             <div className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
@@ -101,7 +133,7 @@ function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Creating Account..." : "Register"}
           </button>
