@@ -11,9 +11,11 @@ import StatsCards from "../components/dashboard/StatsCards";
 import KanbanBoard from "../components/kanban/KanbanBoard";
 
 import { TaskContext } from "../context/TaskContext";
+import { AuthContext } from "../context/AuthContext";
 
 function Dashboard() {
   const { tasks, loading } = useContext(TaskContext);
+  const { user } = useContext(AuthContext);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("All");
@@ -30,10 +32,20 @@ function Dashboard() {
     return matchesSearch && matchesPriority;
   });
 
+  const hour = new Date().getHours();
+
+  let greeting = "Good Evening";
+
+  if (hour < 12) {
+    greeting = "Good Morning";
+  } else if (hour < 17) {
+    greeting = "Good Afternoon";
+  }
+
   return (
     <MainLayout>
       <h1 className="mb-10 text-4xl font-bold text-white">
-        Good Morning, Vineeth 👋
+        {greeting}, {user?.username || "User"} 👋
       </h1>
 
       {/* Dashboard Stats */}
