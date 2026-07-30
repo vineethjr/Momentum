@@ -45,7 +45,7 @@ function Dashboard() {
   return (
     <MainLayout>
       <h1 className="mb-10 text-4xl font-bold text-white">
-        {greeting}, {user?.username || "User"} 👋
+        {greeting}, {user?.username || "User"}
       </h1>
 
       {/* Dashboard Stats */}
