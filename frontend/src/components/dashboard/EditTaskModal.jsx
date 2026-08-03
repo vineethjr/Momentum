@@ -1,9 +1,21 @@
 import { useState, useEffect } from "react";
 
+const categories = [
+  "General",
+  "Study",
+  "Work",
+  "Personal",
+  "Fitness",
+  "Finance",
+  "Shopping",
+  "Goals",
+];
+
 function EditTaskModal({ task, onClose, onSave }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("Medium");
+  const [category, setCategory] = useState("General");
   const [completed, setCompleted] = useState(false);
   const [dueDate, setDueDate] = useState("");
 
@@ -12,6 +24,7 @@ function EditTaskModal({ task, onClose, onSave }) {
       setTitle(task.title || "");
       setDescription(task.description || "");
       setPriority(task.priority || "Medium");
+      setCategory(task.category || "General");
       setCompleted(task.completed || false);
       setDueDate(task.due_date || "");
     }
@@ -25,6 +38,7 @@ function EditTaskModal({ task, onClose, onSave }) {
       title,
       description,
       priority,
+      category,
       completed,
       due_date: dueDate,
     });
@@ -32,7 +46,7 @@ function EditTaskModal({ task, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="w-[450px] rounded-xl bg-slate-900 p-6 shadow-xl">
+      <div className="w-[500px] rounded-xl bg-slate-900 p-6 shadow-xl">
         <h2 className="mb-5 text-xl font-bold text-white">
           Edit Task
         </h2>
@@ -54,6 +68,22 @@ function EditTaskModal({ task, onClose, onSave }) {
           placeholder="Task Description"
           className="mb-4 w-full rounded-lg bg-slate-800 p-3 text-white outline-none focus:ring-2 focus:ring-blue-500"
         />
+
+        {/* Category */}
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="mb-4 w-full rounded-lg bg-slate-800 p-3 text-white outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          {categories.map((cat) => (
+            <option
+              key={cat}
+              value={cat}
+            >
+              {cat}
+            </option>
+          ))}
+        </select>
 
         {/* Priority */}
         <select

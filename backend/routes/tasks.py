@@ -6,6 +6,18 @@ from models.task import Task
 
 tasks = Blueprint("tasks", __name__)
 
+# Allowed Categories
+VALID_CATEGORIES = [
+    "General",
+    "Study",
+    "Work",
+    "Personal",
+    "Fitness",
+    "Finance",
+    "Shopping",
+    "Goals",
+]
+
 
 # ----------------------------
 # Create Task
@@ -16,10 +28,18 @@ def create_task():
 
     data = request.get_json()
 
+    category = data.get("category", "General")
+
+    if category not in VALID_CATEGORIES:
+        return jsonify({
+            "message": "Invalid category"
+        }), 400
+
     task = Task(
         title=data.get("title"),
         description=data.get("description"),
         priority=data.get("priority", "Medium"),
+        category=category,
         status=data.get("status", "todo"),
         due_date=data.get("due_date"),
         user_id=int(get_jwt_identity())
@@ -52,6 +72,7 @@ def get_tasks():
             "title": task.title,
             "description": task.description,
             "priority": task.priority,
+            "category": task.category,
             "completed": task.completed,
             "status": task.status,
             "due_date": task.due_date
@@ -69,16 +90,29 @@ def update_task(id):
 
     user_id = int(get_jwt_identity())
 
-    task = Task.query.filter_by(id=id, user_id=user_id).first()
+    task = Task.query.filter_by(
+        id=id,
+        user_id=user_id
+    ).first()
 
     if not task:
-        return jsonify({"message": "Task not found"}), 404
+        return jsonify({
+            "message": "Task not found"
+        }), 404
 
     data = request.get_json()
+
+    category = data.get("category", task.category)
+
+    if category not in VALID_CATEGORIES:
+        return jsonify({
+            "message": "Invalid category"
+        }), 400
 
     task.title = data.get("title", task.title)
     task.description = data.get("description", task.description)
     task.priority = data.get("priority", task.priority)
+    task.category = category
     task.status = data.get("status", task.status)
     task.completed = data.get("completed", task.completed)
     task.due_date = data.get("due_date", task.due_date)
@@ -99,10 +133,15 @@ def delete_task(id):
 
     user_id = int(get_jwt_identity())
 
-    task = Task.query.filter_by(id=id, user_id=user_id).first()
+    task = Task.query.filter_by(
+        id=id,
+        user_id=user_id
+    ).first()
 
     if not task:
-        return jsonify({"message": "Task not found"}), 404
+        return jsonify({
+            "message": "Task not found"
+        }), 404
 
     db.session.delete(task)
     db.session.commit()

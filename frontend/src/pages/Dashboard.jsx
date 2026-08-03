@@ -19,6 +19,7 @@ function Dashboard() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("All");
+  const [categoryFilter, setCategoryFilter] = useState("All");
 
   const filteredTasks = tasks.filter((task) => {
     const matchesSearch = task.title
@@ -29,7 +30,15 @@ function Dashboard() {
       priorityFilter === "All" ||
       task.priority === priorityFilter;
 
-    return matchesSearch && matchesPriority;
+    const matchesCategory =
+      categoryFilter === "All" ||
+      task.category === categoryFilter;
+
+    return (
+      matchesSearch &&
+      matchesPriority &&
+      matchesCategory
+    );
   });
 
   const hour = new Date().getHours();
@@ -45,13 +54,13 @@ function Dashboard() {
   return (
     <MainLayout>
       <h1 className="mb-10 text-4xl font-bold text-white">
-        {greeting}, {user?.username || "User"}
+        {greeting}, {user?.username || "User"} 👋
       </h1>
 
       {/* Dashboard Stats */}
       <StatsCards />
 
-      {/* Search & Filter */}
+      {/* Search & Filters */}
       <div className="mt-8 space-y-4">
         <SearchBar
           searchTerm={searchTerm}
@@ -61,6 +70,8 @@ function Dashboard() {
         <FilterBar
           priorityFilter={priorityFilter}
           setPriorityFilter={setPriorityFilter}
+          categoryFilter={categoryFilter}
+          setCategoryFilter={setCategoryFilter}
         />
       </div>
 
@@ -79,7 +90,7 @@ function Dashboard() {
 
       {/* Kanban Board */}
       <div className="mt-8">
-        <KanbanBoard />
+        <KanbanBoard tasks={filteredTasks} />
       </div>
 
       {/* Analytics */}

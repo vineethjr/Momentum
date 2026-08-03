@@ -1,20 +1,28 @@
-import { useContext } from "react";
-import { TaskContext } from "../../context/TaskContext";
+function KanbanBoard({ tasks }) {
+  const todo = tasks.filter(
+    (task) => task.status === "todo"
+  );
 
-import KanbanColumn from "./KanbanColumn";
+  const progress = tasks.filter(
+    (task) => task.status === "progress"
+  );
 
-function KanbanBoard() {
-  const { tasks } = useContext(TaskContext);
-
-  const pending = tasks.filter((task) => !task.completed);
-
-  const completed = tasks.filter((task) => task.completed);
+  const completed = tasks.filter(
+    (task) =>
+      task.status === "completed" ||
+      task.completed
+  );
 
   return (
-    <div className="grid grid-cols-2 gap-6 mt-8">
+    <div className="grid gap-6 md:grid-cols-3">
       <KanbanColumn
-        title="📋 Pending"
-        tasks={pending}
+        title="📋 To Do"
+        tasks={todo}
+      />
+
+      <KanbanColumn
+        title="🚀 In Progress"
+        tasks={progress}
       />
 
       <KanbanColumn

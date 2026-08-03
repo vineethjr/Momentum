@@ -1,11 +1,49 @@
 import { useContext, useState } from "react";
+import { toast } from "react-toastify";
+
 import { TaskContext } from "../../context/TaskContext";
 import { deleteTask, updateTask } from "../../services/taskService";
 import EditTaskModal from "./EditTaskModal";
-import { toast } from "react-toastify";
+
 function TaskList({ tasks, loading }) {
   const { fetchTasks } = useContext(TaskContext);
   const [editingTask, setEditingTask] = useState(null);
+
+  // Category Badge Colors
+  const getCategoryColor = (category) => {
+    switch (category) {
+      case "Study":
+        return "bg-blue-600";
+      case "Work":
+        return "bg-purple-600";
+      case "Personal":
+        return "bg-green-600";
+      case "Fitness":
+        return "bg-orange-600";
+      case "Finance":
+        return "bg-emerald-600";
+      case "Shopping":
+        return "bg-pink-600";
+      case "Goals":
+        return "bg-yellow-500 text-black";
+      default:
+        return "bg-slate-600";
+    }
+  };
+
+  // Priority Badge Colors
+  const getPriorityColor = (priority) => {
+    switch (priority) {
+      case "High":
+        return "bg-red-600";
+      case "Medium":
+        return "bg-yellow-500 text-black";
+      case "Low":
+        return "bg-green-600";
+      default:
+        return "bg-slate-600";
+    }
+  };
 
   if (loading) {
     return (
@@ -22,40 +60,25 @@ function TaskList({ tasks, loading }) {
   }
 
   const handleDelete = async (id) => {
-  const confirmDelete = window.confirm(
-    "Are you sure you want to delete this task?"
-  );
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this task?"
+    );
 
-  if (!confirmDelete) return;
+    if (!confirmDelete) return;
 
-  try {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-    console.log("Deleting task...");
+      await deleteTask(token, id);
 
-    const res = await deleteTask(token, id);
+      await fetchTasks();
 
-    console.log("Delete Response:", res);
-
-    console.log("Fetching tasks...");
-    await fetchTasks();
-
-    console.log("Tasks fetched successfully.");
-
-    toast.success("Task deleted successfully!");
-  } catch (err) {
-    console.error("Delete Error:", err);
-
-    if (err.response) {
-      console.log("Status:", err.response.status);
-      console.log("Data:", err.response.data);
-    } else {
-      console.log(err.message);
+      toast.success("🗑 Task deleted successfully!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete task.");
     }
-
-    toast.error("Failed to delete task.");
-  }
-};
+  };
 
   const handleUpdate = async (updatedTask) => {
     try {
@@ -65,6 +88,7 @@ function TaskList({ tasks, loading }) {
         title: updatedTask.title,
         description: updatedTask.description,
         priority: updatedTask.priority,
+        category: updatedTask.category,
         completed: updatedTask.completed,
         due_date: updatedTask.due_date,
       });
@@ -72,18 +96,17 @@ function TaskList({ tasks, loading }) {
       setEditingTask(null);
 
       await fetchTasks();
+
       toast.success("Task updated successfully!");
     } catch (err) {
-  console.error("Update Error:", err);
+      console.error(err);
 
-  if (err.response) {
-    console.log("Status:", err.response.status);
-    console.log("Data:", err.response.data);
-    alert(JSON.stringify(err.response.data));
-  } else {
-    alert(err.message);
-  }
-}
+      if (err.response) {
+        alert(JSON.stringify(err.response.data));
+      } else {
+        alert(err.message);
+      }
+    }
   };
 
   return (
@@ -102,45 +125,75 @@ function TaskList({ tasks, loading }) {
             {tasks.map((task) => (
               <div
                 key={task.id}
-                className="rounded-lg border border-slate-700 p-4"
+                className="rounded-xl border border-slate-700 bg-slate-800 p-5 transition hover:border-blue-500"
               >
+                {/* Title & Status */}
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-white">
+                  <h3 className="text-lg font-semibold text-white">
                     {task.title}
                   </h3>
 
                   <span
-                    className={`text-sm ${
+                    className={`text-sm font-semibold ${
                       task.completed
                         ? "text-green-400"
                         : "text-yellow-400"
                     }`}
                   >
-                    {task.completed ? "Completed" : "Pending"}
+                    {task.completed
+                      ? "Completed"
+                      : "Pending"}
                   </span>
                 </div>
 
-                <p className="mt-2 text-sm text-slate-400">
-                  {task.description || "No description"}
+                {/* Description */}
+                <p className="mt-3 text-sm text-slate-400">
+                  {task.description ||
+                    "No description available."}
                 </p>
 
-                <div className="mt-3 flex justify-between text-xs text-slate-500">
-                  <span>Priority: {task.priority}</span>
-                  <span>
-                    {task.due_date || "No Due Date"}
+                {/* Category, Priority & Due Date */}
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${getCategoryColor(
+                      task.category
+                    )}`}
+                  >
+                    {task.category || "General"}
                   </span>
+
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${getPriorityColor(
+                      task.priority
+                    )}`}
+                  >
+                    {task.priority}
+                  </span>
+
+                  <span className="text-xs text-slate-400">
+                    📅{" "}
+                    {task.due_date ||
+                      "No Due Date"}
+                  </span>
+
                 </div>
 
-                <div className="mt-4 flex gap-3">
+                {/* Buttons */}
+                <div className="mt-5 flex gap-3">
                   <button
-                    onClick={() => setEditingTask(task)}
+                    onClick={() =>
+                      setEditingTask(task)
+                    }
                     className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition hover:bg-blue-700"
                   >
                     ✏️ Edit
                   </button>
 
                   <button
-                    onClick={() => handleDelete(task.id)}
+                    onClick={() =>
+                      handleDelete(task.id)
+                    }
                     className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white transition hover:bg-red-700"
                   >
                     🗑 Delete
