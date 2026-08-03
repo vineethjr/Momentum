@@ -33,15 +33,16 @@ function AuthProvider({ children }) {
   };
 
   const value = useMemo(
-    () => ({
-      user,
-      token,
-      isAuthenticated: !!token,
-      login,
-      logout,
-    }),
-    [user, token]
-  );
+  () => ({
+    user,
+    token,
+    isAuthenticated: !!token,
+    login,
+    logout,
+    setUser,
+  }),
+  [user, token]
+);
 
   return (
     <AuthContext.Provider value={value}>
