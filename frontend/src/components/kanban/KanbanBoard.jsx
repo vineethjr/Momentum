@@ -1,3 +1,5 @@
+import KanbanColumn from "./KanbanColumn";
+
 function KanbanBoard({ tasks }) {
   const todo = tasks.filter(
     (task) => task.status === "todo"
