@@ -1,33 +1,30 @@
+import { RotateCcw } from "lucide-react";
+
 function FilterBar({
   priorityFilter,
   setPriorityFilter,
   categoryFilter,
   setCategoryFilter,
 }) {
-  return (
-    <div className="mb-6 flex flex-wrap gap-4">
+  const hasFilters = priorityFilter !== "All" || categoryFilter !== "All";
 
-      {/* Priority Filter */}
+  return (
+    <div className="flex flex-wrap items-center gap-3">
       <select
         value={priorityFilter}
-        onChange={(e) =>
-          setPriorityFilter(e.target.value)
-        }
-        className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white outline-none focus:border-blue-500"
+        onChange={(e) => setPriorityFilter(e.target.value)}
+        className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500"
       >
         <option value="All">All Priorities</option>
-        <option value="High">High</option>
-        <option value="Medium">Medium</option>
-        <option value="Low">Low</option>
+        <option value="High">High Priority</option>
+        <option value="Medium">Medium Priority</option>
+        <option value="Low">Low Priority</option>
       </select>
 
-      {/* Category Filter */}
       <select
         value={categoryFilter}
-        onChange={(e) =>
-          setCategoryFilter(e.target.value)
-        }
-        className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white outline-none focus:border-blue-500"
+        onChange={(e) => setCategoryFilter(e.target.value)}
+        className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500"
       >
         <option value="All">All Categories</option>
         <option value="General">General</option>
@@ -40,6 +37,18 @@ function FilterBar({
         <option value="Goals">Goals</option>
       </select>
 
+      {hasFilters && (
+        <button
+          onClick={() => {
+            setPriorityFilter("All");
+            setCategoryFilter("All");
+          }}
+          className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      )}
     </div>
   );
 }

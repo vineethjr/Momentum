@@ -19,30 +19,33 @@ function AuthProvider({ children }) {
   const login = (userData, jwt) => {
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("token", jwt);
-
     setUser(userData);
     setToken(jwt);
+  };
+
+  const updateUser = (userData) => {
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
   };
 
   const logout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
-
     setUser(null);
     setToken(null);
   };
 
   const value = useMemo(
-  () => ({
-    user,
-    token,
-    isAuthenticated: !!token,
-    login,
-    logout,
-    setUser,
-  }),
-  [user, token]
-);
+    () => ({
+      user,
+      token,
+      isAuthenticated: !!token,
+      login,
+      updateUser,
+      logout,
+    }),
+    [user, token]
+  );
 
   return (
     <AuthContext.Provider value={value}>

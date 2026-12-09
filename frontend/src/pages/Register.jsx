@@ -1,36 +1,25 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { Eye, EyeOff, Zap } from "lucide-react";
 
 import { registerUser } from "../services/authService";
 
 function Register() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    username: "",
-    email: "",
-    password: "",
-  });
-
+  const [form, setForm] = useState({ username: "", email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
-    setForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
-
-    if (
-      !form.username.trim() ||
-      !form.email.trim() ||
-      !form.password.trim()
-    ) {
+    if (!form.username.trim() || !form.email.trim() || !form.password.trim()) {
       setError("All fields are required.");
       return;
     }
@@ -40,20 +29,13 @@ function Register() {
 
     try {
       const res = await registerUser(form);
-
-      toast.success(
-        res.data.message || "🎉 Account created successfully!"
-      );
-
+      toast.success(res.data.message || "Account created successfully!");
       navigate("/login");
     } catch (err) {
-      console.error(err);
-
       const message =
         err.response?.data?.message ||
         err.response?.data?.error ||
         "Registration failed.";
-
       setError(message);
       toast.error(message);
     } finally {
@@ -62,90 +44,92 @@ function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 shadow-2xl">
-        <h1 className="mb-2 text-center text-3xl font-bold text-white">
-          Create Account
-        </h1>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4">
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-600/15 blur-3xl" />
 
-        <p className="mb-8 text-center text-slate-400">
-          Join Momentum today
-        </p>
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl backdrop-blur-sm">
+        <div className="mb-6 flex flex-col items-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+            <Zap size={24} />
+          </div>
+          <h1 className="text-2xl font-bold text-white">Create your account</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Start building daily momentum today.
+          </p>
+        </div>
 
-        <form onSubmit={handleRegister} className="space-y-5">
-          {/* Username */}
+        {error && (
+          <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleRegister} className="space-y-4">
           <div>
-            <label className="mb-2 block text-sm text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-300">
               Username
             </label>
-
             <input
               type="text"
               name="username"
-              placeholder="Enter your username"
               value={form.username}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none transition focus:border-blue-500"
-              required
+              placeholder="johndoe"
+              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500"
             />
           </div>
 
-          {/* Email */}
           <div>
-            <label className="mb-2 block text-sm text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-300">
               Email
             </label>
-
             <input
               type="email"
               name="email"
-              placeholder="Enter your email"
               value={form.email}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none transition focus:border-blue-500"
-              required
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500"
             />
           </div>
 
-          {/* Password */}
           <div>
-            <label className="mb-2 block text-sm text-slate-300">
-              Password
+            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+              Password (min. 6 characters)
             </label>
-
-            <input
-              type="password"
-              name="password"
-              placeholder="Enter your password"
-              value={form.password}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none transition focus:border-blue-500"
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-              {error}
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-slate-700 bg-slate-800 py-3 pl-4 pr-11 text-sm text-white outline-none transition focus:border-blue-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                aria-label="Toggle password visibility"
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
             </div>
-          )}
+          </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 disabled:opacity-50"
           >
-            {loading ? "Creating Account..." : "Register"}
+            {loading ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-400">
           Already have an account?{" "}
-          <Link
-            to="/login"
-            className="font-semibold text-blue-400 hover:text-blue-300"
-          >
-            Login
+          <Link to="/login" className="font-medium text-blue-400 hover:underline">
+            Sign in
           </Link>
         </p>
       </div>

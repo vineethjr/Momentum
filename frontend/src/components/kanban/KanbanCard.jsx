@@ -1,74 +1,81 @@
-function KanbanCard({ task }) {
-  const getCategoryColor = (category) => {
-    switch (category) {
-      case "Study":
-        return "bg-blue-600";
-      case "Work":
-        return "bg-purple-600";
-      case "Personal":
-        return "bg-green-600";
-      case "Fitness":
-        return "bg-orange-600";
-      case "Finance":
-        return "bg-emerald-600";
-      case "Shopping":
-        return "bg-pink-600";
-      case "Goals":
-        return "bg-yellow-500 text-black";
-      default:
-        return "bg-slate-600";
+import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
+import { Calendar, GripVertical, Timer } from "lucide-react";
+
+function KanbanCard({ task, isOverlay = false }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: String(task.id),
+      data: { task },
+    });
+
+  const style = transform
+    ? { transform: CSS.Translate.toString(transform) }
+    : undefined;
+
+  const getPriorityBadge = (priority) => {
+    switch (priority) {
+      case "High": return "bg-red-500/20 text-red-300 border-red-500/30";
+      case "Medium": return "bg-amber-500/20 text-amber-300 border-amber-500/30";
+      case "Low": return "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
+      default: return "bg-slate-700 text-slate-300 border-slate-600";
     }
   };
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case "High":
-        return "bg-red-600";
-      case "Medium":
-        return "bg-yellow-500 text-black";
-      case "Low":
-        return "bg-green-600";
-      default:
-        return "bg-slate-600";
-    }
-  };
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  const doneSubs = subtasks.filter((s) => s.done).length;
 
   return (
-    <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-      {/* Title */}
-      <h3 className="text-lg font-semibold text-slate-800">
-        {task.title}
-      </h3>
+    <div
+      ref={!isOverlay ? setNodeRef : undefined}
+      style={style}
+      className={`mb-3 rounded-xl border border-slate-700 bg-slate-800/90 p-4 shadow-sm transition hover:border-blue-500/60 ${
+        isDragging ? "opacity-40" : ""
+      } ${isOverlay ? "rotate-1 shadow-2xl ring-2 ring-blue-500" : ""}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-sm font-semibold text-white">{task.title}</h3>
+        <button
+          {...(!isOverlay ? listeners : {})}
+          {...(!isOverlay ? attributes : {})}
+          className="cursor-grab rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white active:cursor-grabbing"
+          title="Drag to move"
+        >
+          <GripVertical size={15} />
+        </button>
+      </div>
 
-      {/* Description */}
       {task.description && (
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-1.5 line-clamp-2 text-xs text-slate-400">
           {task.description}
         </p>
       )}
 
-      {/* Category & Priority */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${getCategoryColor(
-            task.category
-          )}`}
-        >
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className="rounded-full bg-slate-700 px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
           {task.category || "General"}
         </span>
-
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${getPriorityColor(
-            task.priority
-          )}`}
-        >
+        <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${getPriorityBadge(task.priority)}`}>
           {task.priority}
         </span>
       </div>
 
-      {/* Due Date */}
-      <div className="mt-4 text-xs text-slate-500">
-        📅 {task.due_date || "No Due Date"}
+      <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+        <span className="flex items-center gap-1">
+          <Calendar size={12} />
+          {task.due_date || "No due date"}
+        </span>
+
+        <div className="flex items-center gap-2">
+          {subtasks.length > 0 && (
+            <span>{doneSubs}/{subtasks.length}</span>
+          )}
+          {task.focus_minutes > 0 && (
+            <span className="flex items-center gap-0.5 text-blue-300">
+              <Timer size={11} /> {task.focus_minutes}m
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
