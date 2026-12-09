@@ -14,8 +14,12 @@ class Config:
     )
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=7)
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        "sqlite:///" + os.path.join(BASE_DIR, "momentum.db")
+    _default_db = (
+        "sqlite:////tmp/momentum.db"
+        if os.environ.get("VERCEL")
+        else "sqlite:///" + os.path.join(BASE_DIR, "momentum.db")
     )
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", _default_db)
+    if SQLALCHEMY_DATABASE_URI.startswith("postgres://"):
+        SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace("postgres://", "postgresql://", 1)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
